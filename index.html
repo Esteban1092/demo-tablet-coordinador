@@ -366,7 +366,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
           <label>Evento</label>
           <div class="seg c2" id="segEvento">
             <button type="button" data-val="normal" class="active">Normal</button>
-            <button type="button" data-val="evento">Evento · +$300 / SUV +$600</button>
+            <button type="button" data-val="evento">Evento</button>
           </div>
         </div>
         <div class="field" id="boxHoras" hidden>
@@ -475,7 +475,6 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   var eventoSel = false;
   var horasSel = 2;              /* servicio por hora: mínimo 2, máximo 10 */
   var TARIFA_HORA = { sedan: 550, suv: 850 };
-  var RECARGO_EVENTO = { sedan: 300, suv: 600 };
   var COTIZAR = "__cotizar__";
   var ocupado = false;
   var timer = null;
@@ -679,13 +678,13 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
     return tarifaDe(t);
   }
   function esCotizar(){ return tipoSel === "destino" && $("inDestino").value === COTIZAR; }
-  function recargoEvento(){ return eventoSel && tipoSel === "destino" && !esCotizar() ? RECARGO_EVENTO[vehiculoSel] : 0; }
+  function esEvento(){ return eventoSel && tipoSel === "destino" && !esCotizar(); }
   function tarifaTraslado(){ return Math.max(0, Number($("inTrasTarifa").value) || 0); }
   function tarifaTotal(){
     if (tipoSel === "traslado") return tarifaTraslado();
     if (tipoSel === "hora") return TARIFA_HORA[vehiculoSel] * horasSel;
     if (esCotizar()) return 0;
-    return tarifaSeleccionada() + recargoEvento();
+    return esEvento() ? tarifaSeleccionada() * 2 : tarifaSeleccionada();
   }
   function pagoTexto(v){
     var p = texto(v).toLowerCase();
@@ -811,8 +810,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
       fila("Destino", $("inCotizar").value.trim() || "A cotizar");
     } else {
       fila("Destino", destino || "—");
-      fila("Tarifa base", tarifaSeleccionada() ? dinero(tarifaSeleccionada()) : "—");
-      if (recargoEvento()) fila("Evento", "+ " + dinero(recargoEvento()));
+      if (esEvento()) fila("Evento", "Sí");
     }
     fila("Vehículo", vehiculoSel === "suv" ? "SUV" : "Sedán");
     fila("Forma de pago", pagoTexto(pagoSel));
