@@ -469,6 +469,14 @@ nav .activa,nav .activo,nav [aria-current="page"],.nav-secciones button.activa,.
             <button type="button" data-val="habitacion"><svg class="ic sm"><use href="#i-bed"/></svg> Habitación</button>
           </div>
         </div>
+        <div class="field">
+          <label>Facturación</label>
+          <div class="seg c2" id="segFacturacion">
+            <button type="button" data-val="no" class="active">Sin factura</button>
+            <button type="button" data-val="si">Con factura</button>
+          </div>
+          <p class="hint">Si el cliente pide factura, la tarifa final ya la incluye.</p>
+        </div>
         <div class="summary" id="priceSummary"></div>
         <button class="btn primary block" id="btnCrear" type="button"><svg class="ic"><use href="#i-plus"/></svg> Crear servicio</button>
       </div>
@@ -494,6 +502,7 @@ nav .activa,nav .activo,nav [aria-current="page"],.nav-secciones button.activa,.
   var manualPendiente = null;    /* {codigo, persona} esperando confirmación */
   var detallesAbiertos = {};     /* servicios con «Ver detalles» abierto */
   var eventoSel = false;
+  var facturacionSel = false;
   var horasSel = 2;              /* servicio por hora: mínimo 2, máximo 10 */
   var TARIFA_HORA = { sedan: 550, suv: 850 };
   var COTIZAR = "__cotizar__";
@@ -702,6 +711,10 @@ nav .activa,nav .activo,nav [aria-current="page"],.nav-secciones button.activa,.
   function esEvento(){ return eventoSel && tipoSel === "destino" && !esCotizar(); }
   function tarifaTraslado(){ return Math.max(0, Number($("inTrasTarifa").value) || 0); }
   function tarifaTotal(){
+    var base = tarifaBase();
+    return facturacionSel && base ? Math.round(base * 1.16 * 100) / 100 : base;
+  }
+  function tarifaBase(){
     if (tipoSel === "traslado") return tarifaTraslado();
     if (tipoSel === "hora") return TARIFA_HORA[vehiculoSel] * horasSel;
     if (esCotizar()) return 0;
@@ -835,6 +848,7 @@ nav .activa,nav .activo,nav [aria-current="page"],.nav-secciones button.activa,.
     }
     fila("Vehículo", vehiculoSel === "suv" ? "SUV" : "Sedán");
     fila("Forma de pago", pagoTexto(pagoSel));
+    if (facturacionSel) fila("Facturación", "Sí, con factura");
     var tel = $("inTelefono").value.trim();
     fila("Teléfono del cliente", tel || "Por capturar");
     fila("Tarifa", (esCotizar() || (tipoSel === "traslado" && !tarifa)) ? "Por cotizar" : (tarifa ? dinero(tarifa) : "—"), true);
@@ -1149,6 +1163,7 @@ nav .activa,nav .activo,nav [aria-current="page"],.nav-secciones button.activa,.
       p_vehiculo: vehiculoSel,
       p_tarifa: tarifa,
       p_forma_pago: pagoSel,
+      p_facturacion: !!facturacionSel,
       p_pasajero: pasajero,
       p_habitacion: habitacion || null,
       p_telefono: telefono,
@@ -1405,6 +1420,7 @@ nav .activa,nav .activo,nav [aria-current="page"],.nav-secciones button.activa,.
       $(id).addEventListener("change", pintarResumen);
     });
   seg("segEvento", function(v){ eventoSel = v === "evento"; pintarResumen(); });
+  seg("segFacturacion", function(v){ facturacionSel = v === "si"; pintarResumen(); });
   function pintarHoras(){
     horasSel = Math.min(10, Math.max(2, horasSel));
     $("hrsTxt").textContent = horasSel + (horasSel === 1 ? " hora" : " horas");
