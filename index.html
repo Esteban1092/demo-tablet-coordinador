@@ -232,6 +232,27 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 #push-avisos{-webkit-tap-highlight-color:transparent;outline:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}nav a,nav button,header a,header button{transition:none}}
 </style>
+<style id="camino-real-nav-iphone">
+/* Barra glass estilo iPhone: flotante, liquid glass, sin azul */
+nav,header.top,header.topbar,header.barra-superior,.nav-secciones,.tabs{
+ -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+ background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,.07) 45%,rgba(198,161,91,.10));
+ border:1px solid rgba(255,255,255,.28);
+ box-shadow:0 12px 32px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08);
+ border-radius:26px}
+nav,.nav-secciones,.tabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:60;
+ padding:6px;gap:4px;scroll-padding:6px}
+header.top,header.barra-superior{border-radius:26px}
+header.topbar{top:calc(env(safe-area-inset-top,0px) + 10px);margin-inline:10px;border-radius:26px}
+nav a,nav button,.nav-secciones button,.tabs button{border-radius:999px;border-color:transparent;
+ transition:transform .22s cubic-bezier(.2,.8,.2,1),background-color .22s ease,color .22s ease,box-shadow .22s ease}
+nav a:hover,nav button:hover,.nav-secciones button:hover,.tabs button:hover{background:rgba(255,255,255,.16)}
+nav a:active,nav button:active,.nav-secciones button:active,.tabs button:active{transform:scale(.94)}
+nav .activa,nav .activo,nav [aria-current="page"],.nav-secciones button.activa,.tabs button.activa,.tabs button.activo{
+ background:linear-gradient(160deg,rgba(255,255,255,.38),rgba(198,161,91,.45));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 14px rgba(0,0,0,.16)}
+@media (prefers-reduced-motion:reduce){nav a,nav button{transition:none}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
